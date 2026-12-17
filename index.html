@@ -933,9 +933,13 @@ function saveLocal(k,v){try{localStorage.setItem('luma3-'+k,v)}catch{storageOK=f
 let lang=loadLocal('lang')||(/^(en|ms)/.test(navigator.language)?'en':'fr')
 function safeLook(a,id){
  let valid=(v,n,def=0)=>Number.isInteger(v)&&v>=0&&v<n?v:def
- return {name:typeof a?.name==='string'&&a.name.trim()?a.name.replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,12)||'Luma':id?'Coral':'Kai',skin:valid(a?.skin,4),hair:valid(a?.hair,5,id),style:valid(a?.style,2,id),coat:valid(a?.coat,6,id),hat:valid(a?.hat,4)}
+ return {name:typeof a?.name==='string'&&a.name.trim()?a.name.replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,12)||'Luma':id?'Didut':'Ugo',skin:valid(a?.skin,4),hair:valid(a?.hair,5,id),style:valid(a?.style,2,id),coat:valid(a?.coat,6,id),hat:valid(a?.hat,4)}
 }
-function actor(id){let a;try{a=JSON.parse(loadLocal('look'))}catch{}return {id,zone:0,look:safeLook(a,id),x:start+id*22,z:5,y:0,face:1,walk:false,revive:0,swing:0}}
+function actor(id){
+ let a
+ try{a=JSON.parse(loadLocal('look'))}catch{}
+ const name=loadLocal('name-'+id)??(/^(Kai|Coral|Joy|Ugo|Didut)$/i.test(a?.name?.trim?.()||'')?undefined:a?.name)
+ return {id,zone:0,look:safeLook({...a,name},id),x:start+id*22,z:5,y:0,face:1,walk:false,revive:0,swing:0}}
 let me=actor(0),other=actor(1),w=fresh(),vy=0,clock=0,hold={},target=null,noticeUntil=0,pressed=false
 try{let v=JSON.parse(loadLocal('world'));if(v&&v.stock.length===5&&v.mobs.length===8)w=upgrade(v)}catch{}
 function save(){if(!me.id)saveLocal('world',JSON.stringify(w))}
@@ -1309,7 +1313,7 @@ function wardrobe(){
  document.querySelectorAll('[data-prop]').forEach(el=>{el.classList.toggle('chosen',+el.dataset.idx===a[el.dataset.prop]);el.onclick=()=>{a[el.dataset.prop]=+el.dataset.idx;show()}})
  }
  show()
- $('keep').onclick=()=>{a.name=$('nick').value;me.look=safeLook(a,me.id);saveLocal('look',JSON.stringify(me.look));$('modal').close();send()}
+ $('keep').onclick=()=>{a.name=$('nick').value;me.look=safeLook(a,me.id);saveLocal('name-'+me.id,me.look.name);saveLocal('look',JSON.stringify(me.look));$('modal').close();send()}
 }
 function editLabel(){
  let names=T(['Lit','Table','Chaise','Plante','Lampe','Tapis','Bibliothèque','Canapé','Aquarium','Coffre','Déplacer','Retirer'],['Bed','Table','Chair','Plant','Lamp','Rug','Bookshelf','Sofa','Aquarium','Chest','Move','Remove'],['Katil','Mija','Kerusi','Tanam','Lampu','Tikar','Rak bup','Sofa','Akuarium','Peti','Pindah','Buai'])
