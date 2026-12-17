@@ -29,18 +29,75 @@ header{top:8px}#place{display:none}#player{scale:.85;transform-origin:left cente
 }
 @media(max-width:490px){#actions{bottom:85px}#moves,#controls{bottom:19px}#actions #bag{position:fixed;top:auto}#action{margin-bottom:54px}#top button,#player{font-size:14px}#invite svg{display:none}#bag{bottom:0}#tag{display:none}}
 @media(max-height:500px){#task{top:65px;font-size:12px;padding:5px 8px}#player{scale:.8}#action{min-height:36px}#tag{display:none}#actions{bottom:9px;gap:6px}#notice{top:35%}}
+#moves{display:grid;grid-template-columns:repeat(3,44px);gap:3px}
+#moves button{padding:5px;height:44px;min-width:44px}
+#left{grid-area:2/1}#right{grid-area:2/3}#up{grid-area:1/2}#down{grid-area:2/2}
+@media(max-width:520px){#actions{bottom:130px}#moves{bottom:15px}#player{margin-right:-23px}#top button{font-size:13px;padding:7px}#top{gap:3px}#invite{max-width:94px}}
+@media(max-height:500px){#moves{bottom:10px}#moves button{height:39px;min-height:39px}#actions{bottom:7px}#task{top:59px}}
 </style></head>
 <body><canvas id="view"></canvas>
 <header><div class="panel flex" id="player"><canvas width="21" height="21" id="face"></canvas><div><div id="name"></div><canvas width="47" height="8" id="health"></canvas></div></div>
 <div class="panel flex" id="place"><span id="sun">☀</span><span id="area"></span></div>
 <div id="top"><button class="gold flex" id="invite"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2q0-5 7-5t7 5v2M19 7v6m-3-3h6"/></svg><span id="duo"></span></button><button id="lang">EN</button><button id="help" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></header>
 <button id="task"></button><div id="notice" hidden></div><div id="tag"></div><div id="partner" hidden></div>
-<div id="moves"><button id="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M16 5l-8 7 8 7"/></svg></button><button id="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7"/></svg></button></div>
+<div id="moves"><button id="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M5 16l7-8 7 8"/></svg></button><button id="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M5 8l7 8 7-8"/></svg></button><button id="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M16 5l-8 7 8 7"/></svg></button><button id="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7"/></svg></button></div>
 <div id="actions"><button id="action"><span id="key">E</span><span id="hint"></span></button><button id="bag"></button></div>
 <div id="controls"><button id="love" aria-label="Heart"><svg viewBox="0 0 24 24"><path d="M12 21L3 12C-2 4 7 0 12 7c5-7 14-3 9 5z"/></svg></button><button id="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M5 13l7-8 7 8M12 5v15"/></svg></button></div>
 <dialog id="modal"><button id="close">×</button><div id="inside"></div></dialog>
 <script>const $=id=>document.getElementById(id)</script>
 <script>
+const iban={
+ "Back in the village":"Udah pulai ngagai kampung",
+ "Together!":"Kitai dua udah begulai!",
+ "Two players connected":"Dua iku pemain udah besambung",
+ "Relay online · waiting for your partner":"Udah besambung · nganti kaban nuan",
+ "Connection unavailable in this browser":"Enda ulih besambung ngena pelayar tu",
+ "Connecting to relay… If it fails, check your network.":"Benung nyambung ngagai pelayan… Enti enda ulih, peresa sambungan internet nuan.",
+ "Play together":"Bemain sama",
+ "The host keeps the save and must keep the game open. Keep this code between you.":"Tuai kampung nyimpan main tu lalu enda tau nutup iya seraya kita dua bemain. Semina kita dua aja tau nemu kod tu.",
+ "Copy code":"Salin kod",
+ "Disconnect":"Putuska sambungan",
+ "Copied":"Udah disalin",
+ "Open your village and send the code to your partner. This device stores the save.":"Buka kampung nuan lalu kirimka kod ngagai kaban nuan. Main tu disimpan ba perengka tu.",
+ "Host my village":"Buka kampung aku",
+ "Have an invite code?":"Udah nerima kod ari kaban nuan?",
+ "Join":"Tama",
+ "Experimental mode · encrypted game data via the public EMQX relay.":"Mod penguji · Data main disulitka lalu dikirim nengah pelayan awam EMQX.",
+ "Invalid code · 20 characters":"Kod enda betul · 20 iti urup tauka lumur",
+ "wood,stone,carrot,fish,crystal":["kayu","batu","lobak merah","ikan","kristal"],
+ "Garden bench,Inn,Mist lighthouse":["Bangku kebun","Rumah temuai","Rumah api Embun"],
+ "Between the trees on the left,Right of the garden,Past the forest to the right":["Ba entara pun kayu sepiak kiba","Ba sepiak kanan kebun","Udah ngelui kampung puang sepiak kanan"],
+ "Village projects":"Projek kampung",
+ "Gather together, then build at the yellow flags.":"Ngempuru bahan sama-sama, udah nya ngaga ba endur bendera kuning.",
+ "Shared stock":"Stok kitai dua",
+ "View projects":"Peda projek",
+ "Saved by host":"Disimpan tuai kampung",
+ "Automatic local save":"Disimpan automatik ba perengka tu",
+ "Save unavailable":"Enda ulih disimpan",
+ "Projects":"Projek",
+ "Attack":"Serang",
+ "Chop wood":"Nebang kayu",
+ "Mine":"Ngali batu",
+ "Plant":"Nanam",
+ "Harvest":"Ngambi asil",
+ "Fish":"Nginti",
+ "Reel in":"Narit tali",
+ "Rest":"Ngetu lelak",
+ "Build":"Ngaga",
+ "Planted!":"Udah ditanam!",
+ "Hearts restored":"Nyawa udah penuh baru",
+ "Crystal collected!":"Udah bulih kristal!",
+ "Wait for a bite…":"Anti ikan makai umpan…",
+ "Cliffs":"Tebing tinggi",
+ "Wild woods":"Kampung puang",
+ "Pier":"Jeti",
+ "Code · 1/2":"Kod · 1/2",
+ "Village complete":"Kampung udah tembu",
+ "Connecting…":"Benung nyambung…"
+}
+
+
+;
 (()=>{
 const d='35273b',m='734138',w='ad6041',l='eb9c5e',f='fff0be';
 const make=fn=>(c,x,y,v=0,t=0,walk=false)=>{
@@ -130,25 +187,41 @@ const plots=[635,651,667,683]
 const homes=[538,717]
 const sites=[470,843,1140]
 const edge=x=>x<275||x>905
-const floor=x=>x<275?-Math.min(3,Math.floor((300-x)/48))*9:x>905?-Math.round(9*Math.sin((x-905)/68)):0
+const shore=x=>68+Math.round(9*Math.sin(x/54)+5*Math.sin(x/22))
+const pier=x=>Math.abs(x-600)<14||Math.abs(x-355)<14
+const treeZ=x=>({446:-17,493:54,711:49,760:-38,820:32,881:-27})[x]??(x*13%135-99)
+const rockZ=x=>({415:22,800:7,860:-28})[x]??(x*23%120-78)
+const siteZ=[12,10,-16],plotZ=34
+const limitZ=(x,z)=>clamp(z,-85,pier(x)?118:shore(x)-5)
+function walkable(x,z,w){
+ if(z>limitZ(x,z))return false
+ if(homes.some(a=>Math.abs(a-x)<34&&z<-28&&z>-68))return false
+ if(w.made.includes(1)&&Math.abs(843-x)<32&&z<10&&z>-28)return false
+ return true
+}
+function moveTo(p,dx,dz,w){
+ let x=clamp(p.x+dx,14,1586),z=limitZ(p.x,p.z+dz)
+ if(walkable(x,p.z,w))p.x=x
+ if(walkable(p.x,z,w))p.z=z
+}
 const costs=[[4,2,0,0,0],[6,3,2,1,0],[10,5,3,2,3]]
-const fresh=()=>({time:0,stock:[0,0,0,0,0],cut:{},crop:[-25,0,null,null],made:[],hp:[5,5],hit:[0,0],cool:[0,0],fish:[0,0],emote:[0,0],mobs:[80,167,240,979,1100,1220,1360,1510].map((x,i)=>({x,b:x,h:i===7?7:3,r:0}))})
-function nearest(w,x,id){
+const fresh=()=>({time:0,stock:[0,0,0,0,0],cut:{},crop:[-25,0,null,null],made:[],hp:[5,5],hit:[0,0],cool:[0,0],fish:[0,0],emote:[0,0],mobs:[80,167,240,979,1100,1220,1360,1510].map((x,i)=>({x,z:0,b:x,h:i===7?7:3,r:0}))})
+function nearest(w,x,id,z=0){
  const opts=[]
- const add=(a,key,i=0,d=15)=>{if(Math.abs(x-a)<=d)opts.push({a,key,i,dist:Math.abs(x-a)})}
- w.mobs.forEach((m,i)=>{if(m.h&&edge(x))add(m.x,'fight',i,34)})
+ const add=(a,key,i=0,d=19,b=0)=>{let dist=Math.hypot(x-a,z-b);if(dist<=d)opts.push({a,key,i,dist})}
+ w.mobs.forEach((m,i)=>{if(m.h&&edge(x))add(m.x,'fight',i,34,m.z)})
  if(opts.length)return opts.sort((a,b)=>a.dist-b.dist)[0]
- if(x>=302&&x<=392)add(x,w.fish[id]?w.fish[id]>w.time?'wait':'reel':'cast')
- plots.forEach((a,i)=>add(a,w.crop[i]==null?'plant':w.time-w.crop[i]>=22?'harvest':'grow',i,10))
- sites.forEach((a,i)=>{if(!w.made.includes(i))add(a,'build',i,13)})
- trees.forEach(a=>{if(!(w.cut[a]>w.time))add(a,'wood',a)})
- rocks.forEach(a=>{if(!(w.cut[a]>w.time))add(a,'stone',a)})
- homes.forEach(a=>add(a,'rest',0,20))
- add(600,'board',0,20)
+ if(pier(x)&&z>84)add(x,w.fish[id]?w.fish[id]>w.time?'wait':'reel':'cast',0,1,z)
+ plots.forEach((a,i)=>add(a,w.crop[i]==null?'plant':w.time-w.crop[i]>=22?'harvest':'grow',i,14,plotZ))
+ sites.forEach((a,i)=>{if(!w.made.includes(i))add(a,'build',i,17,siteZ[i])})
+ trees.forEach(a=>{if(!(w.cut[a]>w.time))add(a,'wood',a,21,treeZ(a))})
+ rocks.forEach(a=>{if(!(w.cut[a]>w.time))add(a,'stone',a,17,rockZ(a))})
+ homes.forEach(a=>add(a,'rest',0,22,-28))
+ add(600,'board',0,20,-13)
  return opts.sort((a,b)=>a.dist-b.dist)[0]
 }
-function act(w,x,id,k){
- let o=nearest(w,x,id),t=w.time
+function act(w,x,id,k,z=0){
+ let o=nearest(w,x,id,z),t=w.time
  if(k==='heart'){w.emote[id]=t+2;return 'heart'}
  if(!o||k!==o.key||w.cool[id]>t)return ''
  let {key,i}=o
@@ -174,18 +247,21 @@ function tick(w,dt,players){
  if(!m.h){if(w.time>=m.r){m.h=i===7?7:3;m.x=m.b}continue}
  let near=players.filter(p=>p&&edge(p.x)&&Math.abs(p.x-m.b)<72).sort((a,b)=>Math.abs(a.x-m.x)-Math.abs(b.x-m.x))[0]
  let dest=near?near.x:m.b+19*Math.sin(w.time+i)
+ m.z??=0
+ m.z+=clamp((near?near.z:0)-m.z,-dt*22,dt*22)
+ m.z=limitZ(m.x,m.z)
  m.x=clamp(m.x+clamp(dest-m.x,-dt*22,dt*22),m.b<275?15:915,m.b<275?266:1580)
- for(let p of players)if(p&&edge(p.x)&&p.y>-12&&Math.abs(m.x-p.x)<11&&w.time>=w.hit[p.id]){
+ for(let p of players)if(p&&edge(p.x)&&p.y>-12&&Math.hypot(m.x-p.x,m.z-(p.z||0))<11&&w.time>=w.hit[p.id]){
  w.hit[p.id]=w.time+1.5
- if(--w.hp[p.id]===0){w.hp[p.id]=5;p.x=start;p.y=0;p.revive++}
+ if(--w.hp[p.id]===0){w.hp[p.id]=5;p.x=start;p.z=p.y=0;p.revive++}
  }
  }
 }
 ;
-const c=$('view').getContext('2d')
+let c=$('view').getContext('2d')
 let W,H,g,cam=0
 function resize(){
- let z=Math.max(1.6,Math.min(innerHeight/234,innerWidth/370))
+ let z=Math.max(2,Math.min(innerHeight/226,innerWidth/326))
  W=c.canvas.width=Math.round(innerWidth/z);H=c.canvas.height=Math.round(innerHeight/z)
  g=Math.round(H*.69); c.imageSmoothingEnabled=false
 }
@@ -193,60 +269,11 @@ const round=Math.round, sin=Math.sin
 function rand(i){let a=sin(i*4233.97+57)*32145;return a-Math.floor(a)}
 function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(round(x),round(y),round(w),round(h))}
 function disk(x,y,r,color){for(let i=-r;i<=r;i++){let b=round(Math.sqrt(r*r-i*i));box(x-b,y+i,2*b+1,1,color)}}
-function sky(t){
- let water=g-36
- let grad=c.createLinearGradient(0,0,0,water)
- grad.addColorStop(0,'#50b8e3');grad.addColorStop(.64,'#94e4ef');grad.addColorStop(1,'#ffecb2');box(0,0,W,H,grad)
- let sun=W*.72-cam*.029
- for(let r of [30,23,17,13])disk(sun,water*.42,r,r===13?'#fffbd0':'#fff6b42f')
- for(let i=0;i<16;i++){
- let x=((i*117+8000-cam*.13+t*2)%(W+120))-60,y=round(13+rand(i)*water*.66)
- for(let j=0;j<10;j++){
- let a=rand(i*28+j),h=round((1-Math.abs(j-5)/6)*(6+15*a))
- box(x+j*6,y-h,12,h,'#fffbed');box(x+j*6,y-3,13,4,'#def5f4')
- if(a>.5)box(x+j*6-7,y+3,11,1,'#fffbef')
- }}
- for(let j=0;j<2;j++)for(let i=0;i<W;i++){
- let a=i+cam*(.17+.14*j)+j*352
- let h=Math.max(0,round((.65*sin(a*.035)+.62*sin(a*.061)+.22*sin(a*.13)+.08*sin(a*.5)+.46)*(j?19:31)))
- box(i,water-h,1,h,j?'#499eab':'#81bed0')
- if(h>4)box(i,water-h,1,Math.min(h,round(h*.25*(1+sin(a*.13)))),j?'#75bcab':'#a3d8d8')
- if(j&&h>1)box(i,water-3-rand(i+round(cam*.31))*4,1,7,'#338b94')
- }
- box(0,water,W,H-water,'#399fbc');box(0,water,W,22,'#60cdd1');box(0,water,W,2,'#b7f5de')
- for(let i=0;i<320;i++)box((rand(i)*W+t*(i%3+1))%W,water+rand(i+8)*70,2+rand(i+42)*10,1,i%3?'#aefff36b':'#1c8baf66')
- for(let i=0;i<3;i++){
- let x=round((i*170+1300+t*1.7-cam*.38)%(W+60))-30,y=water+5+i*4
- box(x-8,y,17,2,'#985248');box(x-5,y+2,11,1,'#65465a');box(x,y-17,1,17,'#614863')
- for(let a=1;a<15;a++){box(x-a*.53,y-16+a,a*.53,1,'#fff9da');box(x+1,y-16+a,a*.36,1,'#ff9977')}
- }
- for(let i=0;i<6;i++){
- let x=(i*22+2000+t*9-cam*.09)%(W+75)-24,y=water*.48+sin(i*2)*9+sin(t+i)*4
- for(let a=-3;a<=3;a++)box(x+a,y+Math.abs(a)*sin(t*4+i)*.6,1,1,'#397392')
- }
-}
 function bush(x,y,r){
  for(let j=-1;j<2;j++){
  let a=x+j*r,b=y-(j?0:r*.5)
  disk(a,b,r,'#257564');disk(a-1,b-3,r-1,'#41a45f');disk(a-2,b-5,r-3,'#83c956')
  }}
-function land(t){
- for(let a=cam-35;a<cam+W+36;a++){
- let x=a-cam,y=g+floor(a),s=rand(a)
- if(a>=290&&a<400){
- if(a%23===0){box(x-2,g-9,5,H,'#543844');box(x-1,g-8,3,33,'#99523b');box(x-2,g-10,5,3,'#f1bc72')}
- box(x,g,1,7,'#4a3243');box(x,g+1,1,4,a%9?'#b66b40':'#733739');box(x,g,1,1,'#f8c878');continue}
- let b=round(13+sin(a*.06)*3+s*3)
- box(x,y,1,H,'#533346');box(x,y,1,b+17,'#743d42');box(x,y,1,b+6,'#995341');box(x,y,1,b,'#c17b46')
- for(let j=0;j<(H-g)/6;j++){
- let seed=rand(a+j*4000)
- if(seed<.14){let q=y+round(10+j*6+5*rand(a+42));box(x-3,q,4,3,j<3?'#945342':'#442d42');box(x-3,q,3,1,j<3?'#ed9a55':'#85505a')}
- }
- box(x,y,1,5+s*4,'#34593b');box(x,y,1,4+s*2,'#60a73a');box(x,y-1,1,3,'#a8d63f');box(x,y-1,1,1,'#eced64')
- if(s>.66)box(x,y-2-s*2,1,4,'#99cf39')
- if(s>.948){box(x,y-5,1,5,'#438a3b');box(x-1,y-6,3,2,a%2?'#fff8c6':'#ff7164');box(x,y-7,1,2,'#ffca44')}
- }
-}
 function post(x,y){
  box(x-2,y-31,4,31,'#633c38');box(x-1,y-30,1,28,'#ce8341');box(x-3,y-31,13,3,'#613c39');box(x+4,y-29,6,10,'#573e45');box(x+5,y-27,4,6,'#ffba43');box(x+6,y-26,2,4,'#fff7a4');disk(x+7,y-24,12,'#ffc75223')
 }
@@ -255,47 +282,123 @@ function board(x,y,v){
  if(v){box(x-4,y-16,9,2,'#733747');box(x+1,y-18,2,6,'#733747')}
  else {box(x-6,y-17,6,8,'#fff0bf');box(x+1,y-17,6,6,'#fbd699');box(x-3,y-17,1,2,'#be5354')}
 }
+let terrain
+function oval(x,y,rx,ry,col){for(let i=-ry;i<=ry;i++){let b=round(rx*Math.sqrt(1-i*i/(ry*ry)));box(x-b,y+i,b*2+1,1,col)}}
+function plank(x,y,len){
+ box(x-2,y,len+4,4,'#653444');box(x-1,y,len+2,2,'#ac593c');box(x,y,len,1,'#ffb762')
+}
+function fence(x,y){
+ plank(x,y-5,16);plank(x,y-11,16)
+ box(x-2,y-14,6,16,'#633842');box(x-1,y-14,4,13,'#c57642');box(x-1,y-14,4,3,'#ffd67b')
+}
+function ground(){
+ let saved=c;terrain=document.createElement('canvas');terrain.width=2100;terrain.height=850;c=terrain.getContext('2d');c.translate(250,470)
+ box(-250,-470,2100,850,'#218cb1')
+ for(let j=0;j<8000;j++){
+ let a=rand(j)*2050-230,b=rand(j+1)*360
+ box(a,b,rand(j+2)*10+2,1,j%2?'#1583a9':'#3aa8c2')
+ }
+ for(let a=-220;a<1820;a++){
+ let y=shore(a),abs=rand(a)*3
+ box(a,-470,1,470+y,edge(a)?'#74b550':'#9ed957')
+ box(a,y,1,47+sin(a*.13)*5+abs,'#339fc0');box(a,y,1,33+sin(a*.1)*4,'#46c7cc')
+ box(a,y,1,19+sin(a*.13)*3,'#81e1d3');box(a,y,1,10+abs,'#fff0ae')
+ box(a,y,1,8,'#d58b54');box(a,y,1,5,'#8e563e');box(a,y-3,1,5+abs,'#58903e')
+ box(a,y-5-abs,1,5,'#bde257')
+ }
+ for(let i=0;i<7500;i++){
+ let x=rand(i+16)*1820-120,y=rand(i+11)*250-165
+ if(y>shore(x)-6)continue
+ let color=edge(x)?['#5d9c4a','#90c54c','#59944c']:['#8dcc4d','#abe25a','#98d452']
+ oval(x,y,round(rand(i)*9+1),round(rand(i+6)*3+1),color[i%3])
+ }
+ for(let a=0;a<1610;a++){
+ let y=5+round(sin(a/42)*4)+((edge(a))?round(sin(a/32)*10):0)
+ box(a,y-10-rand(a)*4,1,24+rand(a+42)*4,'#d7b855')
+ box(a,y-9-rand(a+1)*3,1,19+rand(a+2)*4,'#f9d584')
+ }
+ for(let [x,z] of [[538,-31],[717,-31],[600,71],[355,78],[843,8]])for(let y=Math.min(5,z);y<Math.max(z,9);y++){
+ box(x-11-rand(y)*2,y,24+rand(y+15)*3,1,'#f6cf7c')
+ }
+ for(let i=1;i<4700;i++){
+ let x=round(rand(i)*1610),y=round(rand(i+4)*215)-150
+ if(y>shore(x)-6)continue
+ if(Math.abs(y-6)<16||Math.abs(x-600)<12&&y>0){if(i%3===0)box(x,y,2+rand(i+1)*3,1,i%2?'#efb76b':'#ffe6a1');continue}
+ let color=edge(x)?'#448b42':'#70b449'
+ box(x,y,1,2,color);box(x+2,y-1,1,2,color);box(x+4,y,1,1,'#c6eb68')
+ if(i%8===0){box(x,y-3,3,3,['#fffec3','#ff8664','#fff4d8','#ffca28'][i/8%4]);box(x+1,y-2,1,1,'#f99032')}
+ }
+ for(let x=0;x<1610;x+=16){if(x%160<110)fence(x,-80)}
+ for(let x of [435,451,467,757,773,789,805,643,659,675])fence(x,x<740&&x>620?51:-19)
+ for(let x of [355,600]){
+ let a=shore(x)-7
+ oval(x+3,91,19,45,'#227c996e')
+ for(let j=a;j<120;j+=6){
+ box(x-17,j,34,6,'#653745');box(x-16,j,32,5,j%4?'#ce7d47':'#b9693f');box(x-16,j,32,1,'#fcb968');box(x-11+rand(j)*9,j+3,10,1,'#9b5039')}
+ for(let u of [-15,15])for(let y of [a+3,92,120]){
+ box(x+u-3,y-8,6,13,'#543243');box(x+u-2,y-7,4,9,'#a96242');disk(x+u,y-8,3,'#673844');disk(x+u,y-8,2,'#ffc269')
+ }
+ }
+ for(let x=0;x<1610;x+=13)bush(x,-135,11)
+ for(let y=-380;y<=-94;y+=26)for(let x=-30;x<1660;x+=29)art.tree(c,x+rand(x+y)*12,y+round(rand(x+y)*10),0,0)
+ for(let x=0;x<1600;x+=26)if(rand(x+2)>.45)bush(x,-84,8)
+ c=saved
+}
 function draw(t){
- cam=round(clamp(me.x-W/2,-15,1610-W));sky(t)
- for(let a=0;a<1610;a+=17)if((a<290||a>410)&&rand(a)<.75)bush(a-cam,g+floor(a)-2,round(6+rand(a)*7))
- for(let a=420;a<908;a+=14){let x=a-cam;for(let i of [6,12])box(x,g-i,15,3,'#774538'),box(x,g-i,15,1,'#f1b563');box(x,g-15,4,15,'#703b38');box(x,g-16,4,12,'#c57b43');box(x,g-16,4,2,'#ffcc7b')}
- land(t)
- for(let a of trees)if(!(w.cut[a]>w.time))art.tree(c,a-cam,g+floor(a),a%2,t)
- else box(a-cam-5,g+floor(a)-4,10,4,'#724434')
- homes.forEach((a,i)=>art.house(c,a-cam,g,i,t))
- for(let a of rocks)if(!(w.cut[a]>w.time)){
- let x=a-cam,y=g+floor(a);box(x-8,y-6,16,6,'#37405c');box(x-5,y-9,10,7,'#545a74');box(x-4,y-10,8,2,'#c3d5d9');box(x-7,y-6,7,3,'#909ab0');box(x+2,y-5,2,3,'#8294a5')}
- for(let a of [398,578,778,904])post(a-cam,g)
- board(600-cam,g)
- for(let a of [280,915])board(a-cam,g+floor(a),true)
+ if(!terrain)ground()
+ cam=round(clamp(me.x-W/2,-20,Math.max(-20,1620-W)));g=round(H*.54-me.z)
+ c.drawImage(terrain,-250-cam,g-470)
+ const queue=[]
+ function at(x,z,fn){if(x>cam-55&&x<cam+W+55)queue.push({x:x-cam,z,fn})}
+ for(let i=0;i<140;i++){
+ let x=round(rand(i)*W),y=shore(x+cam)+13+round(rand(i+3)*135)
+ if(pier(x+cam)&&y<125)continue
+ box(x,g+y,2+sin(t+i)*3,1,i%3?'#aefff389':'#f8ffbd')
+ }
+ for(let x of [355,600]){
+ let a=x-cam-46,y=g+106+round(sin(t))
+ oval(a,y,9,21,'#227396');oval(a,y-3,9,20,'#753c3e');oval(a,y-4,7,18,'#ffb06a');oval(a,y-4,5,16,'#8a4637');for(let j of [-9,1,6])box(a-7,y+j,15,3,'#e8965a')
+ }
+ for(let a of trees)at(a,treeZ(a),(x,y)=>{
+ if(!(w.cut[a]>w.time)){
+ oval(x,y,17,5,'#32684066')
+ if(Math.abs(a-me.x)<23&&me.z<treeZ(a)&&me.z>treeZ(a)-62)c.globalAlpha=.48
+ art.tree(c,x,y,a%2,t);c.globalAlpha=1
+ }else{box(x-5,y-4,10,4,'#724434');oval(x,y-4,5,2,'#f8c276')}
+ })
+ homes.forEach((a,i)=>at(a,-28,(x,y)=>{oval(x,y,40,6,'#657c3b66');if(Math.abs(me.x-a)<36&&me.z<-29)c.globalAlpha=.5;art.house(c,x,y,i,t);c.globalAlpha=1}))
+ for(let a of rocks)at(a,rockZ(a),(x,y)=>{
+ if(w.cut[a]>w.time)return
+ oval(x,y,10,3,'#4777446e');box(x-8,y-6,16,6,'#37405c');box(x-5,y-9,10,7,'#545a74');box(x-4,y-10,8,2,'#c3d5d9');box(x-7,y-6,7,3,'#909ab0');box(x+2,y-5,2,3,'#8294a5')})
+ for(let a of [398,578,778,904,624])at(a,a===624?66:-11,post)
+ at(600,-13,board);for(let a of [280,915])at(a,-9,(x,y)=>board(x,y,true))
  plots.forEach((a,i)=>{
- let x=a-cam;box(x-8,g-2,16,6,'#76443a');box(x-7,g-2,14,3,'#b8663b')
+ let x=a-cam,y=g+plotZ;box(x-8,y-9,16,18,'#76443a');box(x-7,y-8,14,16,'#b8663b');box(x-6,y-7,12,1,'#e78847')
  if(w.crop[i]!=null)for(let k of [-4,3]){
  let h=2+Math.min(7,Math.floor((w.time-w.crop[i])/3))
- box(x+k,g-h,2,h,'#21583b');box(x+k-2,g-h-2,3,3,'#52b536');box(x+k+1,g-h-3,3,3,'#91dc41')
- if(w.time-w.crop[i]>=22){disk(x+k,g-5,3,'#ac3924');disk(x+k,g-6,2,'#ff7024');box(x+k-1,g-7,1,2,'#ffeb64')}
+ box(x+k,y-h,2,h,'#21583b');box(x+k-2,y-h-2,3,3,'#52b536');box(x+k+1,y-h-3,3,3,'#91dc41')
+ if(w.time-w.crop[i]>=22){disk(x+k,y-3,3,'#ac3924');disk(x+k,y-4,2,'#ff7024');box(x+k-1,y-5,1,2,'#ffeb64')}
  }})
- for(let i=0;i<3;i++){
- let x=sites[i]-cam,y=g+floor(sites[i])
+ for(let i=0;i<3;i++)at(sites[i],siteZ[i],(x,y)=>{
  if(!w.made.includes(i)){box(x-5,y-16,2,16,'#60354a');box(x-3,y-16,9,6,'#ffbe41');box(x-1,y-14,4,1,'#834034');box(x,y-15,1,3,'#834034')}
- else if(i===0){post(x-cam*0,y);box(x-13,y-6,23,3,'#8e4835');box(x-12,y-3,3,3,'#472e3e');box(x+7,y-3,3,3,'#472e3e')}
+ else if(i===0){post(x,y);box(x-13,y-6,23,3,'#8e4835');box(x-12,y-3,3,3,'#472e3e');box(x+7,y-3,3,3,'#472e3e')}
  else if(i===1)art.house(c,x,y,1,t)
  else{box(x-10,y-54,20,54,'#5e3b4e');box(x-8,y-54,16,54,'#fff0bc');for(let j of [9,30])box(x-8,y-j,16,8,'#ed5f49');disk(x,y-58,10,'#ffbd44');disk(x,y-58,6,'#fffbc9');disk(x,y-58,26,'#ffe59655')}
- }
- w.mobs.forEach((m,i)=>{if(m.h){let x=m.x-cam,y=g+floor(m.x);art.slime(c,x,y,i%2,t);box(x-9,y-19,18,3,'#46283f');box(x-8,y-18,16*m.h/(i===7?7:3),1,'#ff7b78')}})
- let night=Math.max(0,-sin(w.time/45+1))
- if(night)box(0,0,W,H,'rgba(39,29,100,'+.48*night+')')
- for(let i=0;i<45;i++){let x=rand(i)*W+sin(t+i)*7,y=g-5-rand(i*3)*52+sin(t*2+i)*6;box(x,y,1,1,'#fff293');if(night)disk(round(x),round(y),3,'#fff37544')}
- for(let p of [connected()?other:null,me])if(p){
- let x=round(p.x-cam),y=round(g+floor(p.x)+p.y)
+ })
+ w.mobs.forEach((m,i)=>{if(m.h)at(m.x,m.z||0,(x,y)=>{art.slime(c,x,y,i%2,t);box(x-9,y-19,18,3,'#46283f');box(x-8,y-18,16*m.h/(i===7?7:3),1,'#ff7b78')})})
+ for(let p of [connected()?other:null,me])if(p)at(p.x,p.z,(x,y)=>{x=round(x);oval(x,y,8,3,"#38503866");y=round(y+p.y)
  c.save();c.translate(x,y);c.scale(p.face,1)
  if(w.hit[p.id]>w.time&&round(t*10)%2)c.globalAlpha=.5
  art.hero(c,0,0,p.id,t,!!p.walk)
  if(p.swing>t){box(6,-13,15,3,'#433147');box(7,-13,14,1,'#e3feff');box(8,-16,2,8,'#ffca55')}
- if(w.fish[p.id]&&p.x>=302&&p.x<=392){for(let j=0;j<17;j++)box(6+j,-10-j,2,2,'#7e492e');box(23,-26,1,46,'#fffbda');disk(23,20,2,'#ed563f')}
+ if(w.fish[p.id]&&pier(p.x)&&p.z>84){for(let j=0;j<17;j++)box(6+j,-10-j,2,2,'#7e492e');box(23,-26,1,46,'#fffbda');disk(23,20,2,'#ed563f')}
  c.restore()
  if(w.emote[p.id]>w.time){disk(x-2,y-36,3,'#f64666');disk(x+2,y-36,3,'#f64666');for(let k=0;k<5;k++)box(x-4+k,y-34+k,9-2*k,1,'#f64666')}
- }
+ })
+ for(let q of queue.sort((a,b)=>a.z-b.z))q.fn(q.x,round(g+q.z))
+ let night=Math.max(0,-sin(w.time/45+1))
+ if(night)box(0,0,W,H,'rgba(39,29,100,'+.48*night+')')
+ for(let i=0;i<45;i++){let x=rand(i)*W+sin(t+i)*7,y=g+35-rand(i*3)*115+sin(t*2+i)*6;box(x,y,1,1,'#fff293');if(night)disk(round(x),round(y),3,'#fff37544')}
 }
 ;
 window.linkBay = function linkBay(code,role,receive,status) {
@@ -386,7 +489,7 @@ window.linkBay = function linkBay(code,role,receive,status) {
   }
   const ready=(async()=>{
     const digest=s=>crypto.subtle.digest('SHA-256',bytes('lumabay-v1/'+s+'/'+code))
-    const base='lumabay/v1/'+hex(await digest('topic'))+'/'
+    const base='lumabay/v2/'+hex(await digest('topic'))+'/'
     tx=base+role;rx=base+(role==='host'?'guest':'host')
     key=await crypto.subtle.importKey('raw',await digest('key'),'AES-GCM',false,['encrypt','decrypt'])
     if(closed)return
@@ -405,7 +508,7 @@ window.linkBay = function linkBay(code,role,receive,status) {
         const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:bytes(tx)},key,plain)
         if(closed)return
         const data=join(iv,new Uint8Array(cipher))
-        if(bc)bc.postMessage(data)
+        if(bc&&(!online||ws?.readyState!==1))bc.postMessage(data)
         if(online&&ws?.readyState===1&&ws.bufferedAmount<262144)ws.send(frame(48,str(tx),data))
       }).catch(()=>{if(!closed)status('error')})
     },
@@ -414,12 +517,12 @@ window.linkBay = function linkBay(code,role,receive,status) {
 }
 
 ;
-const T=(fr,en)=>lang==='fr'?fr:en
+const T=(fr,en,ib)=>lang==='fr'?fr:lang==='iba'?(ib??iban[String(en)]??en):en
 const loadLocal=k=>{try{return localStorage.getItem('luma3-'+k)}catch{}}
 let storageOK=true
 function saveLocal(k,v){try{localStorage.setItem('luma3-'+k,v)}catch{storageOK=false}}
 let lang=loadLocal('lang')||(/^(en|ms)/.test(navigator.language)?'en':'fr')
-function actor(id){return {id,x:start+id*22,y:0,face:1,walk:false,revive:0,swing:0}}
+function actor(id){return {id,x:start+id*22,z:5,y:0,face:1,walk:false,revive:0,swing:0}}
 let me=actor(0),other=actor(1),w=fresh(),vy=0,clock=0,hold={},target=null,noticeUntil=0,pressed=false
 try{let v=JSON.parse(loadLocal('world'));if(v&&v.stock.length===5&&v.mobs.length===8)w=v}catch{}
 function save(){if(!me.id)saveLocal('world',JSON.stringify(w))}
@@ -439,7 +542,7 @@ function begin(room,id){
 }
 function send(){
  if(!link||!me.id&&!connected())return
- let p=[Math.round(me.x*10)/10,Math.round(me.y),me.face,me.walk,me.revive,me.swing>clock]
+ let p=[Math.round(me.x*10)/10,Math.round(me.y),me.face,me.walk,me.revive,me.swing>clock,Math.round(me.z)]
  let packet={from:identity,n:++serial,p}
  if(me.id)Object.assign(packet,{q:pending[0]})
  else Object.assign(packet,{to:peer,w,ack,result,rev:other.revive})
@@ -456,14 +559,14 @@ function receive(a){
  let back=!connected();lastSeen=Date.now();lastSeq=a.n
  if(me.id||other.revive===a.p[4]){
  other.x=clamp(a.p[0],14,1586);other.y=clamp(a.p[1],-55,0)
- other.face=a.p[2]===-1?-1:1;other.walk=!!a.p[3];if(a.p[5])other.swing=clock+.12
+ other.z=clamp(Number(a.p[6])||0,-138,118);other.face=a.p[2]===-1?-1:1;other.walk=!!a.p[3];if(a.p[5])other.swing=clock+.12
  }
  if(me.id){
  w=a.w
- if(a.rev!==me.revive){me.revive=a.rev;me.x=start;vy=me.y=0;tell(T('De retour au village','Back in the village'))}
+ if(a.rev!==me.revive){me.revive=a.rev;me.x=start;me.z=5;vy=me.y=0;tell(T('De retour au village','Back in the village'))}
  if(a.ack>lastResult){lastResult=a.ack;pending=pending.filter(q=>q.n>a.ack);feedback(a.result)}
  }else if(a.q&&a.q.n>ack){
- ack=a.q.n;result=act(w,other.x,1,a.q.k);save()
+ ack=a.q.n;result=act(w,other.x,1,a.q.k,other.z);save()
  }
  if(back){if(!joined&&me.id)$('modal').close();joined=true;tell(T('Vous êtes deux !','Together!'));netLabel();send()}
 }
@@ -497,7 +600,7 @@ function journal(){
  popup(T('Projets du village','Village projects'),'<p>'+T('Récoltez ensemble, puis construisez au pied des fanions jaunes.','Gather together, then build at the yellow flags.')+'</p>'+projects().map((s,i)=>'<hr><b>'+s+(w.made.includes(i)?' ✓':'')+'</b><small>'+loc(i)+'</small>'+(w.made.includes(i)?'':'<p>'+cost(i)+'</p>')).join('')+'<hr>'+T('Stock partagé','Shared stock')+'<p>'+resources().map((s,i)=>w.stock[i]+' × '+s).join(' · ')+'</p>')
 }
 function guide(){
- popup('Luma Bay','<p>'+T('Marche avec Q et D, A et D, les flèches ou une touche sur le paysage. Saute avec Espace. Appuie sur E ou sur le bouton doré pour agir.','Walk with A and D, arrow keys or a tap on the landscape. Jump with Space. Press E or the gold button to act.')+'</p><p>'+T('À gauche, lance ta ligne depuis le ponton. À droite, plante puis récolte les carottes après 22 secondes. Le bois et la pierre reviennent en 35 secondes.','Cast from the pier on the left. Plant on the right, then harvest after 22 seconds. Wood and stone return after 35 seconds.')+'</p><p>'+T('Hors du village, attaque les gelées pour gagner des cristaux. Repose-toi devant une maison pour récupérer tes cœurs.','Outside the village, attack slimes for crystals. Rest at a cottage to restore hearts.')+'</p><button id="book">'+T('Voir les projets','View projects')+'</button><small>'+(me.id?T('Sauvegarde chez l’hôte','Saved by host'):storageOK?T('Sauvegarde locale automatique','Automatic local save'):T('Sauvegarde indisponible','Save unavailable'))+'</small>')
+ popup('Luma Bay','<p>'+T('Déplace-toi avec les flèches, ZQSD ou WASD, ou touche un endroit sur la carte. Appuie sur E ou sur le bouton doré pour agir.','Walk with arrow keys, WASD or a tap on the map. Press E or the gold button to act.','Bejalai ngena butang panah, WASD tauka negu peta. Tekan E tauka butang kuning kena ngereja pengawa.')+'</p><p>'+T('Descends au bout du ponton pour pêcher. À droite, récolte les carottes après 22 secondes. Le bois et la pierre reviennent en 35 secondes.','Walk down to the end of the pier to fish. Harvest carrots on the right after 22 seconds. Wood and stone return after 35 seconds.','Nurun ngagai ujung jeti lalu nginti. Ba sepiak kanan, ambi asil lobak merah udah 22 saat. Kayu enggau batu bisi baru udah 35 saat.')+'</p><p>'+T('Attaque les gelées hors du village pour obtenir des cristaux. Repose-toi devant une maison pour récupérer tes cœurs.','Fight slimes outside the village for crystals. Rest at a cottage to restore hearts.','Serang raksasa ba luar kampung ngambika bulih kristal. Ngetu lelak ba mua rumah ngambika nyawa penuh baru.')+'</p><button id="book">'+T('Voir les projets','View projects')+'</button><small>'+(me.id?T('Sauvegarde chez l’hôte','Saved by host'):storageOK?T('Sauvegarde locale automatique','Automatic local save'):T('Sauvegarde indisponible','Save unavailable'))+'</small>')
  $('book').onclick=journal
 }
 function label(o){
@@ -517,20 +620,20 @@ function action(k){
  if(me.id&&!connected())return duo()
  if(k==='fight'||k==='wood'||k==='stone')me.swing=clock+.23
  if(me.id){if(pending.length<3)pending.push({n:++serial,k});send()}
- else{feedback(act(w,me.x,0,k));save();send()}
+ else{feedback(act(w,me.x,0,k,me.z));save();send()}
 }
-function use(){action(nearest(w,me.x,me.id)?.key)}
+function use(){action(nearest(w,me.x,me.id,me.z)?.key)}
 function jump(){if(me.y>=0)vy=-147}
 $('action').onclick=use;$('love').onclick=()=>action('heart');$('bag').onclick=$('task').onclick=journal
 $('close').onclick=()=>$('modal').close();$('help').onclick=guide;$('invite').onclick=duo
-$('lang').onclick=()=>{lang=T('en','fr');saveLocal('lang',lang)}
+$('lang').onclick=()=>{popup('Langue · Language · Jaku','<hr><button id="fr">Français</button> <button id="en">English</button> <button id="iba">Jaku Iban</button>');for(let l of ['fr','en','iba'])$(l).onclick=()=>{lang=l;saveLocal('lang',l);$('modal').close()}}
 $('jump').onpointerdown=jump
-for(let dir of ['left','right']){
+for(let dir of ['left','right','up','down']){
  let b=$(dir)
  b.onpointerdown=e=>{target=null;b.setPointerCapture(e.pointerId);hold[dir]=true}
  b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>hold[dir]=false
 }
-$('view').onpointerdown=e=>{target=clamp(cam+e.clientX*W/innerWidth,14,1586)}
+$('view').onpointerdown=e=>{target=[clamp(cam+e.clientX*W/innerWidth,14,1586),e.clientY*H/innerHeight-g]}
 addEventListener('keydown',e=>{
  if($('modal').open||e.altKey||e.ctrlKey||e.metaKey)return
  let k=e.key.toLowerCase();if(k===' ')e.preventDefault()
@@ -546,9 +649,15 @@ addEventListener('keyup',e=>hold[e.key.toLowerCase()]=false)
 addEventListener('blur',()=>{hold={};target=null})
 function move(dt){
  let dir=(hold.right||hold.d||hold.arrowright?1:0)-(hold.left||hold.q||hold.a||hold.arrowleft?1:0)
- if(target!==null){if(Math.abs(target-me.x)<3)target=null;else dir=Math.sign(target-me.x)}
- me.walk=!!dir;if(dir)me.face=dir
- me.x=clamp(me.x+dir*dt*83,14,1586)
+ let dz=(hold.down||hold.s||hold.arrowdown?1:0)-(hold.up||hold.z||hold.w||hold.arrowup?1:0)
+ if(target!==null){dir=target[0]-me.x;dz=target[1]-me.z;if(Math.hypot(dir,dz)<3){target=null;dir=dz=0}}
+ let length=Math.hypot(dir,dz)
+ me.walk=!!length;if(dir)me.face=Math.sign(dir)
+ if(length){
+ let dx=dir*dt*83/length,step=dz*dt*83/length
+ let {x,z}=me;moveTo(me,dx,step,w)
+ if(Math.hypot(me.x-x,me.z-z)<.1)target=null
+ }
  vy+=360*dt;me.y=Math.min(0,me.y+vy*dt);if(!me.y)vy=0
 }
 
@@ -566,12 +675,12 @@ const icons=[
 icons.forEach(([rows,pal],i)=>{let b=document.createElement('span');b.innerHTML='<canvas width="11" height="10"></canvas><b id="num'+i+'"></b>';$('bag').append(b);icon(b.firstChild,rows,pal)})
 let hudState=''
 function hud(){
- let duo=connected(),a=me.x<275?T('Falaises','Cliffs'):me.x>905?T('Forêt sauvage','Wild woods'):me.x<400?T('Ponton','Pier'):'Luma Bay'
+ let duo=connected(),a=me.x<275?T('Falaises','Cliffs'):me.x>905?T('Forêt sauvage','Wild woods'):pier(me.x)&&me.z>65?T('Ponton','Pier'):'Luma Bay'
  let state=[me.id,...w.hp,lang,duo,!!link,a,...w.stock,...w.made,w.time%283>96&&w.time%283<238].join(',')
  if(hudState!==state){
  hudState=state
  document.documentElement.lang=lang
- $('lang').textContent=T('EN','FR')
+ $('lang').textContent=lang.toUpperCase()
  $('name').textContent=me.id?'Coral':'Kai'
  $('area').textContent=a;$('sun').textContent=sin(w.time/45+1)<0?'☾':'☀'
  $('duo').textContent=duo?'2 / 2':link?T('Code · 1/2','Code · 1/2'):T('Jouer à deux','Play together')
@@ -583,10 +692,10 @@ function hud(){
  $('num'+i).textContent=w.stock[i]
  $('num'+i).parentNode.title=resources()[i]
  }}
- let near=nearest(w,me.x,me.id)
+ let near=nearest(w,me.x,me.id,me.z)
  $('hint').textContent=me.id&&!duo?T('Connexion…','Connecting…'):label(near)
- function marker(el,p,s){el.textContent=s;el.style.left=clamp(100*(p.x-cam)/W,9,91)+'%';el.style.top=100*(g+floor(p.x)+p.y-32)/H+'%'}
- marker($('tag'),me,me.id?'Coral':'Kai');$('tag').hidden=me.walk||w.emote[me.id]>w.time
+ function marker(el,p,s){el.textContent=s;el.style.left=clamp(100*(p.x-cam)/W,9,91)+'%';el.style.top=clamp(100*(g+p.z+p.y-32)/H,20,78)+'%'}
+ marker($('tag'),me,me.id?'Coral':'Kai');$('tag').hidden=me.walk||w.emote[me.id]>w.time||!duo
  $('partner').hidden=!duo||w.emote[other.id]>w.time
  if(duo)marker($('partner'),other,(other.x<cam?'◀ ':'')+(other.id?'Coral':'Kai')+(other.x>cam+W?' ▶':''))
  if(clock>noticeUntil)$('notice').hidden=true
